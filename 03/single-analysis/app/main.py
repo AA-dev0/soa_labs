@@ -14,8 +14,8 @@ from typing import Any
 
 from random import random, randint
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import Body,FastAPI
+# from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
@@ -54,7 +54,9 @@ async def calc():
 	return result
 
 @app.post('/analyze')
-async def analyze(data: bytes = b'DCMbbbbbbbbbbbbb'):
+async def analyze(
+	data: bytes | None = Body(default=None, media_type='application/octet-stream')
+):
 
 	start_ns = time.perf_counter_ns()
 	result = await calc()

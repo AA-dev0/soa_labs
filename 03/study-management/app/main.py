@@ -18,7 +18,7 @@ import httpx
 from fastapi import FastAPI, HTTPException, Response, status
 
 from .database import get_connection, init_database
-from .schemas import AnalysisResultResponse, StudyCreate, StudyResponse
+from .schemas import StudyCreate
 
 ANALYSIS_SERVICE_URL = os.getenv('ANALYSIS_SERVICE_URL')
 ANALYSIS_TIMEOUT_SECONDS = float(os.getenv('ANALYSIS_TIMEOUT_SECONDS'))
@@ -125,6 +125,13 @@ def delete_study(study_id: str):
 	return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+TEST_DAT = {
+	 'content': b'DCMbbbbbbbbbbbbbb'
+	,'headers': {
+		'Content-Type': 'application/octet-stream'
+	}
+}
+
 @app.post('/studies/{study_id}/analysis')
 async def run_analysis(study_id: str):
 	with get_connection() as connection:
@@ -138,8 +145,8 @@ async def run_analysis(study_id: str):
 	try:
 		async with httpx.AsyncClient(timeout=ANALYSIS_TIMEOUT_SECONDS) as client:
 			response = await client.post(
-				f'{ANALYSIS_SERVICE_URL}/analyze',
-				content = b"DCMbbbbbbbbbbbbbb"
+				  f'{ANALYSIS_SERVICE_URL}/analyze'
+				, **TEST_DAT
 			)
 			response.raise_for_status()
 			analysis_payload = response.json()
